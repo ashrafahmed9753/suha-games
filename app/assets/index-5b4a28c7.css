@@ -223,5 +223,5 @@ html,body,#root{margin:0;min-height:100%}body{background:var(--ds-page)}.k-filec
 .k-brand-ar{font-size:21px;font-weight:800;color:#1f2d4a;white-space:nowrap}
 .k-brand-en{font-size:15px;font-weight:700;letter-spacing:.03em;color:#0098b8;direction:ltr;text-align:center;margin:8px 0 0}
 .k-hero h1{margin-top:18px}
-.k-made-top{margin-top:20px}
-@media (max-width:380px){.k-brand-mark{width:44px;height:44px}.k-brand-ar{font-size:18px}.k-brand-en{font-size:13.5px}.k-hero h1{margin-top:14px}.k-made-top{margin-top:16px}}
+.k-hero .k-made-top{margin:22px 14px 12px}
+@media (max-width:380px){.k-brand-mark{width:44px;height:44px}.k-brand-ar{font-size:18px}.k-brand-en{font-size:13.5px}.k-hero h1{margin-top:14px}.k-hero .k-made-top{margin-top:18px}}
