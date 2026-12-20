@@ -6,7 +6,7 @@
    and files that did not change between versions copy across from the previous
    cache locally instead of downloading again. The old cache is only deleted once
    the fill is complete, so sounds and photos keep working offline the whole time. */
-const VERSION = 'suha1-59f8321c';
+const VERSION = 'suha2-59f8321c';
 const CACHE = 'suha-game-' + VERSION;
 const PRECACHE = [
   "./assets/index-5b4a28c7.css",
@@ -96,7 +96,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     await self.clients.claim();
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith('yalla-game-') && k !== CACHE).map((k) => caches.delete(k).catch(() => false)));
+    await Promise.all(keys.filter((k) => k.startsWith('suha-game-') && k !== CACHE).map((k) => caches.delete(k).catch(() => false)));
   })());
 });
 
