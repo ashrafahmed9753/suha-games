@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f766e">
+<title>تسجيل أصوات اللعبة بالفصحى</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#101827; --muted:#64748b; --line:#e2e8f0;
+    --main:#0f766e; --main2:#0d9488; --rec:#dc2626; --done:#16a34a; --warn:#b45309;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"SF Arabic","Geeza Pro","Segoe UI",system-ui,-apple-system,"Noto Naskh Arabic",sans-serif}
+  body{padding:0 0 96px}
+  header{position:sticky;top:0;z-index:20;background:var(--main);color:#fff;padding:10px 14px 12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.15)}
+  header h1{font-size:17px;margin:0 0 6px;font-weight:700}
+  .bar{height:8px;background:rgba(255,255,255,.28);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:#a7f3d0;width:0;transition:width .25s}
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px}
+  .hrow b{font-variant-numeric:tabular-nums}
+  header>h1,header>.bar,header>.hrow{max-width:640px;margin-left:auto;margin-right:auto}
+  .tabs{display:flex;gap:6px;padding:10px 12px 4px;max-width:640px;margin:0 auto}
+  #list{max-width:640px;margin:0 auto}
+  .tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:14px;color:var(--muted)}
+  .tabs button.on{background:var(--main);color:#fff;border-color:var(--main);font-weight:700}
+  .sec{margin:14px 12px 6px;max-width:616px;margin-left:auto;margin-right:auto;font-size:14px;font-weight:800;color:var(--main);display:flex;justify-content:space-between;align-items:center}
+  .sec span{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .sec.secdone{color:#64748b}
+  .zero{font-size:11.5px;font-weight:600;color:#64748b}
+  .secmine{font:inherit;font-size:11px;font-weight:700;color:#166534;background:#dcfce7;border:1px solid #bbf7d0;
+    border-radius:99px;padding:3px 8px;line-height:1.2}
+  .item{background:var(--card);margin:8px 12px;border-radius:16px;max-width:616px;margin-left:auto;margin-right:auto;padding:12px 12px 10px;
+    box-shadow:0 1px 3px rgba(16,24,39,.08);border:1px solid var(--line)}
+  .item.done{border-color:#bbf7d0;background:#f0fdf4}
+  .item.mine{border-color:#bfdbfe;background:#eff6ff}
+  .item.mine .num{background:#2563eb;color:#fff}
+  .item.cur{outline:3px solid #99f6e4}
+  .top{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}
+  .num{flex:0 0 auto;min-width:34px;height:34px;border-radius:10px;background:#e2e8f0;color:#334155;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+  .item.done .num{background:var(--done);color:#fff}
+  .meta{flex:1;min-width:0}
+  .txt{font-size:22px;line-height:1.55;font-weight:700;word-break:break-word}
+  .sub{font-size:12px;color:var(--muted);margin-top:4px;direction:ltr;text-align:right;unicode-bidi:embed}
+  .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btns button{flex:1 1 44%;min-width:104px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;
+    font:inherit;font-size:15px;font-weight:700;color:#0f172a;display:flex;align-items:center;justify-content:center;gap:6px}
+  .btns button.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+  .btns button.stop{background:#111827;border-color:#111827;color:#fff}
+  .btns button:disabled{opacity:.45}
+  .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--rec);font-weight:700;margin-top:6px;min-height:16px}
+  .foot{position:fixed;inset:auto 0 0 0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;z-index:30;box-shadow:0 -2px 12px rgba(16,24,39,.08)}
+  .foot button{flex:1;min-height:50px;border-radius:14px;border:0;font:inherit;font-size:15px;font-weight:800;
+    background:var(--main);color:#fff}
+  .foot button.alt{background:#e2e8f0;color:#0f172a}
+  .foot button:disabled{opacity:.5}
+  .hint{margin:12px auto;max-width:616px;font-size:13px;line-height:1.7;color:#334155;background:#fffbeb;border:1px solid #fde68a;
+    border-radius:14px;padding:12px}
+  .hint b{color:var(--warn)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#111827;color:#fff;
+    padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}
+  .toast.on{opacity:1}
+  .empty{text-align:center;color:var(--muted);padding:28px 12px;font-size:15px}
+  .item{content-visibility:auto;contain-intrinsic-size:0 210px}
+  .item.skip{opacity:.5}
+  #skipnote{text-align:center;font-size:13px;color:#b45309;margin:10px auto;max-width:616px}
+  #skipnote button{background:#fde68a;border:1px solid #f59e0b;color:#92400e;border-radius:9px;padding:5px 10px;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>تسجيل أصوات اللعبة بالفصحى</h1>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="hrow">
+    <div>سجّلت <b id="cnt">0</b> من <b id="tot">0</b></div>
+    <div id="pct">0%</div>
+  </div>
+</header>
+
+<div class="hint" id="intro">
+  <b>الصفحة دي فيها الأسطر اللي لسه محتاجة تسجيل: <span id="iTot">—</span> سطر.</b>
+  من أصل <span id="iAll">—</span> سطر منطوق في اللعبة، و<span id="iRec">—</span> سطر مش محتاجين تسجيل (مسجّلين بصوتك أو اتأكد إنهم خلصوا)، فمش ظاهرين هنا. الأقسام بنفس ترتيب شاشة اللعبة.
+  <br><br>
+  <b>اقرأ النص كما هو، بالفصحى.</b> اضغط «سجّل» واقرأ، ثم «إيقاف». اسمع نفسك، ولو مش راضي اضغط «سجّل تاني».
+  <br><b>لقيت السطر ده متسجل بصوتك قبل كده؟</b> اضغط «🔊 صوت اللعبة» تسمع اللي شغال في اللعبة دلوقتي، ولو طلع صوتك اضغط «ده صوتي ✓» وهيخرج من القايمة ومن الـzip. ولو القسم كله بصوتك، فيه زر «كله صوتي ✓» جنب اسم القسم بيشيله كله مرة واحدة.
+  التسجيل بيتحفظ على الموبايل أول بأول، فلو قفلت الصفحة ورجعت مش بيضيع.
+  في الآخر اضغط «نزّل كل التسجيلات» وابعتلي الملف.
+</div>
+
+<div class="tabs">
+  <button data-f="all" class="on">الكل</button>
+  <button data-f="todo">المتبقي</button>
+  <button data-f="done">المسجل</button>
+</div>
+
+<div id="skipnote"></div>
+<div id="list"></div>
+<div class="foot">
+  <button id="zip">⬇︎ نزّل التسجيلات (zip)</button>
+  <button id="next" class="alt">التالي ⬅︎</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="lines.js?v=17"></script>
+<script>
+(function(){
+  var LINES = window.YG_LINES.lines, SEC = {}, ORDER = [], TILES = window.YG_LINES.tiles || [];
+  TILES.forEach(function(t){ SEC[t.id] = t.name; ORDER.push(t.id); });
+  var TILE = {}; TILES.forEach(function(t){ TILE[t.id] = t; });
+  var TOTAL = LINES.length; var PRIMARY_N = LINES.filter(function(l){ return !(TILE[l.section]||{}).extra; }).length;
+  var ALL = TILES.reduce(function(a,t){ return a + (t.total||0); }, 0);
+  var NOTNEEDED = TILES.reduce(function(a,t){ return a + (t.recorded||0); }, 0);
+  document.getElementById('tot').textContent = TOTAL;
+  var iTot = document.getElementById('iTot'); if(iTot) iTot.textContent = TOTAL;
+  var iAll = document.getElementById('iAll'); if(iAll) iAll.textContent = ALL;
+  var iRec = document.getElementById('iRec'); if(iRec) iRec.textContent = NOTNEEDED;
+  document.getElementById('cnt').textContent = TOTAL ? '0' : '0';
+
+  var state = {};      // id -> {dur, ext, mime}
+  var SKIP = (function(){ try{ return new Set(JSON.parse(sessionStorage.getItem('yg_skip')||'[]')); }catch(e){ return new Set(); } })();
+  function saveSkip(){ try{ sessionStorage.setItem('yg_skip', JSON.stringify(Array.from(SKIP))); }catch(e){} }
+  var store = null;    // IndexedDB
+
+  function openDB(){
+    return new Promise(function(res, rej){
+      var r = indexedDB.open('yalla-record');
+      r.onupgradeneeded = function(){
+        var db = r.result;
+        if(!db.objectStoreNames.contains('clips')) db.createObjectStore('clips');
+      };
+      r.onsuccess = function(){ store = r.result; clearTimeout(window.__dbTimer); res(store); };
+      r.onerror = function(){ rej(r.error); };
+      r.onblocked = function(){ rej(new Error('blocked')); };
+    });
+  }
+  function warnNoDB(){
+    if(document.getElementById('dbwarn')) return;
+    var intro = document.getElementById('intro');
+    if(!intro) return;
+    var d = document.createElement('div');
+    d.id = 'dbwarn';
+    d.style.cssText = 'margin:10px auto;max-width:616px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6';
+    d.textContent = 'تحذير: التخزين على المتصفح مش شغّال، فالتسجيلات مش هتتحفظ لو قفلت الصفحة. اقفل أي تاب تاني للصفحة دي، وافتحها في وضع عادي (مش تصفح متخفي)، وجرّب تاني.';
+    intro.parentNode.insertBefore(d, intro.nextSibling);
+  }
+  window.__dbTimer = setTimeout(function(){ if(!store) warnNoDB(); }, 4000);
+  function dbPut(id, rec){    return new Promise(function(res){
+      if(!store) return res();
+      var t = store.transaction('clips','readwrite');
+      t.objectStore('clips').put(rec, id);
+      t.oncomplete = function(){ res(); };
+      t.onerror = function(){ res(); };
+    });
+  }
+  function dbAll(){
+    return new Promise(function(res){
+      if(!store) return res({});
+      var out = {}, t = store.transaction('clips','readonly'), q = t.objectStore('clips').openCursor();
+      q.onsuccess = function(e){
+        var c = e.target.result;
+        if(c){ out[c.key] = c.value; c.continue(); } else { res(out); }
+      };
+      q.onerror = function(){ res({}); };
+    });
+  }
+
+  function dbMinePut(id, on){
+    return new Promise(function(res){
+      if(!store || !store.objectStoreNames.contains('clips')) return res();
+      var t = store.transaction('clips','readwrite');
+      if(on) t.objectStore('clips').put({mine:true}, id); else t.objectStore('clips').delete(id);
+      t.oncomplete = function(){ res(); }; t.onerror = function(){ res(); };
+    });
+  }
+
+  /* الصوت الحالي في اللعبة (ملف مشفّر في /suha-games/app/audio) */
+  var YGK = null, curAudio = null;
+  function ygKey(){
+    if(YGK) return YGK;
+    var raw = atob('/h3iGGnuAVwsimh/QlbYXyEFv4gakItNVPE4ANSelsY=');
+    var u = new Uint8Array(raw.length);
+    for(var i=0;i<raw.length;i++) u[i] = raw.charCodeAt(i);
+    YGK = crypto.subtle.importKey('raw', u, 'AES-GCM', false, ['decrypt']);
+    return YGK;
+  }
+  function showPlayer(el, url){
+    var old = el.querySelector('.aud'); if(old) old.remove();
+    var a = document.createElement('audio');
+    a.className = 'aud'; a.controls = true; a.src = url; a.style.marginTop = '8px'; a.style.width = '100%';
+    el.appendChild(a);
+    a.play().catch(function(){});
+  }
+  function hearApp(id, el){
+    if(curAudio){ try{ curAudio.pause(); }catch(e){} curAudio = null; }
+    if(el){ var old = el.querySelector('.aud'); if(old) old.remove(); }
+    toast('بجيب صوت اللعبة…');
+    var base = new URL('../audio/', location.href).href;
+    fetch(base + id + '.enc').then(function(r){
+      if(!r.ok) throw new Error('fetch');
+      return r.arrayBuffer();
+    }).then(function(buf){
+      var u = new Uint8Array(buf);
+      return ygKey().then(function(k){
+        return crypto.subtle.decrypt({name:'AES-GCM', iv:u.slice(0,12)}, k, u.slice(12));
+      });
+    }).then(function(pt){
+      var url = URL.createObjectURL(new Blob([pt], {type:'audio/mpeg'}));
+      curAudio = new Audio(url);
+      curAudio.play().then(function(){ toast('ده الصوت اللي في اللعبة دلوقتي'); })
+        .catch(function(){ if(el) showPlayer(el, url); toast('اضغط ▶︎ تحت السطر'); });
+      curAudio.onended = function(){ URL.revokeObjectURL(url); };
+    }).catch(function(){ toast('مش عارف أشغّل صوت اللعبة للسطر ده'); });
+  }
+
+  var stream = null, rec = null, recId = null, t0 = 0, tick = null;
+  var starting = false, watchdog = null;
+
+  function pickMime(){
+    var list = ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+    for(var i=0;i<list.length;i++){
+      try{ if(window.MediaRecorder && MediaRecorder.isTypeSupported(list[i])) return list[i]; }catch(e){}
+    }
+    return '';
+  }
+  var MIME = pickMime();
+  var EXT = /mp4/.test(MIME) ? 'm4a' : (/ogg/.test(MIME) ? 'ogg' : 'webm');
+
+  function liveStream(s){
+    try{ return !!(s && s.getAudioTracks && s.getAudioTracks().some(function(t){ return t.readyState === 'live'; })); }catch(e){ return false; }
+  }
+
+  function getStream(){
+    if(liveStream(stream)) return Promise.resolve(stream);
+    stream = null;
+    return navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1
+    }}).then(function(s){ stream = s; return s; });
+  }
+
+  function toast(msg){
+    var el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('on');
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  }
+
+  function fmt(ms){
+    var s = Math.floor(ms/1000);
+    return Math.floor(s/60) + ':' + ('0'+(s%60)).slice(-2);
+  }
+
+  function updateProgress(){
+    var n = Object.keys(state).length;
+    document.getElementById('cnt').textContent = n;
+    var p = TOTAL ? Math.max(n > 0 ? 1 : 0, Math.round(n*100/TOTAL)) : 0;
+    document.getElementById('prog').style.width = p + '%';
+    document.getElementById('pct').textContent = p + '%';
+    var sn = document.getElementById('skipnote');
+    if(sn) sn.innerHTML = SKIP.size ? ('متخطّي في الجلسة دي: ' + SKIP.size + ' <button id="unskipall">رجّعهم</button>') : '';
+  }
+
+  // Anything that leaves the recorder in a half state goes through here, so a
+  // failed or orphaned take can never lock the page.
+  function resetRec(msg){
+    clearInterval(tick); tick = null;
+    clearTimeout(watchdog); watchdog = null;
+    starting = false;
+    if(rec){ try{ if(rec.state !== 'inactive') rec.stop(); }catch(e){} }
+    rec = null; recId = null;
+    document.querySelectorAll('.item.cur').forEach(function(el){ el.classList.remove('cur'); });
+    document.querySelectorAll('[data-act="stop"]').forEach(function(b){
+      b.dataset.act = 'rec'; b.className = 'rec'; b.textContent = '🎙 سجّل';
+    });
+    document.querySelectorAll('[data-act="rec"][disabled]').forEach(function(b){
+      b.disabled = false; b.textContent = '🎙 سجّل';
+    });
+    document.querySelectorAll('.item .timer').forEach(function(t){ t.textContent = ''; });
+    document.querySelectorAll('.item').forEach(function(el){
+      var pb = el.querySelector('[data-act="play"]'); if(pb) pb.disabled = !(state[el.dataset.id] && !state[el.dataset.id].mine);
+    });
+    if(msg) toast(msg);
+  }
+
+  function startRec(id, itemEl){
+    if(starting) return;
+    if(rec){
+      if(rec.state === 'inactive'){ resetRec(); }
+      else { stopRec(); setTimeout(function(){ startRec(id, itemEl); }, 400); return; }
+    }
+    starting = true;
+    var rb0 = itemEl.querySelector('[data-act="rec"]');
+    if(rb0){ rb0.disabled = true; rb0.textContent = '🎙 بيفتح الميكروفون…'; }
+    var done = false;
+    var giveUp = setTimeout(function(){
+      if(done) return;
+      done = true;
+      resetRec('الميكروفون لسه مش فاتح — اضغط «سجّل» تاني، ولو طلعت رسالة إذن من المتصفح اضغط «سماح»');
+    }, 12000);
+    getStream().then(function(s){
+      if(done){ if(liveStream(s)) toast('الميكروفون اتفتح — اضغط «سجّل» تاني'); return null; }
+      if(liveStream(s)) return s;
+      stream = null;
+      return getStream();
+    }).then(function(s){
+      if(done || !s) return;
+      var chunks = [];
+      var r = new MediaRecorder(s, MIME ? {mimeType:MIME} : undefined);
+      r.ondataavailable = function(e){ if(e.data && e.data.size) chunks.push(e.data); };
+      r.onerror = function(){ done = true; clearTimeout(giveUp); resetRec('حصل خطأ في التسجيل — جرّب تاني'); };
+      r.onstop = function(){
+        done = true; clearTimeout(giveUp);
+        var blob = new Blob(chunks, {type: (r.mimeType || MIME || 'audio/webm')});
+        var mime = r.mimeType || MIME || 'audio/webm';
+        var ext = /mp4/.test(mime) ? 'm4a' : (/ogg/.test(mime) ? 'ogg' : 'webm');
+        var dur = Date.now()-t0;
+        var el = document.querySelector('[data-id="'+CSS.escape(id)+'"]');
+        var mine = (rec === r);            // a newer take may already be running
+        if(mine){
+          rec = null; recId = null; starting = false;
+          clearInterval(tick); tick = null; clearTimeout(watchdog); watchdog = null;
+          document.querySelectorAll('.item.cur').forEach(function(x){ x.classList.remove('cur'); });
+          document.querySelectorAll('[data-act="stop"]').forEach(function(b){
+            b.dataset.act = 'rec'; b.className = 'rec'; b.textContent = '🎙 سجّل';
+          });
+          document.querySelectorAll('[data-act="rec"][disabled]').forEach(function(b){ b.disabled = false; b.textContent = '🎙 سجّل'; });
+        }
+        if(blob.size < 800 || dur < 300){
+          toast('التسجيل قصير جدًّا، جرّب تاني');
+        } else {
+          state[id] = {dur: dur, ext: ext, mime: mime, blob: blob};
+          dbPut(id, {blob: blob, ext: ext, mime: mime, dur: dur}).then(function(){});
+          toast('تم ✔');
+        }
+        if(el){ var t = el.querySelector('.timer'); if(t) t.textContent=''; paint(el, id); }
+        updateProgress(); applyFilter();
+      };
+      rec = r; recId = id;
+      t0 = Date.now();
+      r.start();
+      clearTimeout(giveUp);
+      itemEl.classList.add('cur');
+      var rb = itemEl.querySelector('[data-act="rec"]') || rb0;
+      if(rb){ rb.dataset.act = 'stop'; rb.className = 'stop'; rb.textContent = '⏹ إيقاف'; rb.disabled = false; }
+      var pb = itemEl.querySelector('[data-act="play"]'); if(pb) pb.disabled = true;
+      var timer = itemEl.querySelector('.timer');
+      tick = setInterval(function(){ if(timer) timer.textContent = '● ' + fmt(Date.now()-t0); }, 200);
+      watchdog = setTimeout(function(){
+        if(rec === r){ stopRec(); toast('وقف التسجيل بعد ٢٠ ثانية'); }
+      }, 20000);
+    }).catch(function(err){
+      done = true; clearTimeout(giveUp);
+      console.error(err);
+      resetRec('محتاج إذن الميكروفون — من إعدادات المتصفح اسمح للموقع بالميكروفون');
+    });
+  }
+
+  function stopRec(){
+    if(rec && rec.state !== 'inactive'){ try{ rec.stop(); }catch(e){ resetRec(); } }
+    else if(rec){ resetRec(); }
+    else { resetRec(); }
+  }
+
+  function play(id){
+    if(!store) return;
+    var t = store.transaction('clips','readonly');
+    var q = t.objectStore('clips').get(id);
+    q.onsuccess = function(){
+      var v = q.result;
+      if(!v || !v.blob){ toast('مفيش تسجيل للسطر ده'); return; }
+      var url = URL.createObjectURL(v.blob);
+      var a = new Audio(url);
+      a.play().catch(function(){ toast('اضغط تشغيل تاني'); });
+      a.onended = function(){ URL.revokeObjectURL(url); };
+    };
+  }
+
+  function paint(el, id){
+    var st = state[id];
+    var isMine = !!(st && st.mine);
+    var isRec = !!(st && !st.mine);
+    var html;
+    if(isMine){
+      html = '<button data-act="hear">🔊 صوت اللعبة</button>' +
+             '<button data-act="unmine">↩︎ رجّعه ناقص</button>';
+    } else {
+      html = '<button class="'+(isRec?'':'rec')+'" data-act="rec">'+(isRec?'🎙 سجّل تاني':'🎙 سجّل')+'</button>' +
+             '<button data-act="play"'+(isRec?'':' disabled')+'>▶︎ اسمع</button>' +
+             '<button data-act="hear">🔊 صوت اللعبة</button>' +
+             (isRec?'<button data-act="del">🗑 امسح</button>':'<button data-act="mine">ده صوتي ✓</button>') +
+             (SKIP.has(id)?'<button data-act="unskip">↩︎ رجّع السطر</button>':'<button data-act="skip">⏭ تخطّي</button>');
+    }
+    el.querySelector('.btns').innerHTML = html;
+    el.classList.toggle('done', !!st);
+    el.classList.toggle('mine', isMine);
+    el.classList.toggle('skip', SKIP.has(id));
+  }
+
+  function setMine(id, on, el){
+    if(on){
+      state[id] = {mine:true};
+      dbMinePut(id, true);
+      if(store){ var t = store.transaction('clips','readwrite'); t.objectStore('clips').delete(id); }
+    } else {
+      delete state[id];
+      dbMinePut(id, false);
+    }
+    paint(el, id); updateProgress(); applyFilter();
+    toast(on ? 'اتشال من القايمة' : 'رجع للأسطر الناقصة');
+  }
+
+  function del(id, el){
+    state[id] = null; delete state[id];
+    if(store){ var t = store.transaction('clips','readwrite'); t.objectStore('clips').delete(id); }
+    el.classList.remove('done'); paint(el, id); updateProgress(); applyFilter();
+  }
+
+  var filter = 'all';
+
+  function render(){
+    var host = document.getElementById('list');
+    host.innerHTML = ''; window.__xdiv = 0;
+    var bySec = {};
+    LINES.forEach(function(l){ (bySec[l.section] = bySec[l.section] || []).push(l); });
+    ORDER.forEach(function(sid){
+      var t = TILE[sid] || {total:0, recorded:0, missing:0};
+      var arr = bySec[sid] || [];
+      if(t.extra && !window.__xdiv){ window.__xdiv = 1; var dv = document.createElement('div'); dv.id='sec-extra'; dv.style.cssText='margin:26px 12px 8px;padding:12px;max-width:616px;margin-left:auto;margin-right:auto;background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;font-weight:800;font-size:16px;color:#92400e;text-align:center'; dv.textContent = 'إضافي — الأقسام دي بعد الـ' + PRIMARY_N + ' سطر الأساسيين'; host.appendChild(dv); }
+      var h = document.createElement('div');
+      h.className = 'sec'; h.dataset.sec = sid; h.id = 'sec-' + sid;
+      var info;
+      if(!t.total){
+        h.className = 'sec secdone';
+        info = '<span class="zero">' + (t.note || 'مفيش كلام متسجّل في اللعبة للقسم ده — مش محتاج تسجيل') + '</span>';
+      } else if(!t.missing){
+        h.className = 'sec secdone';
+        info = '<span class="zero">✓ كله متسجّل (' + t.total + ' سطر) — مش محتاج حاجة</span>';
+      } else {
+        info = '<span>' + t.missing + ' ناقص · ' + t.recorded + ' مسجّل من ' + t.total +
+               ' <button class="secmine" data-sec="' + sid + '">كله صوتي ✓</button></span>';
+      }
+      h.innerHTML = '<div>' + SEC[sid] + '</div>' + info;
+      host.appendChild(h);
+      if(!arr.length) return;
+      arr.forEach(function(l){
+        var el = document.createElement('div');
+        el.className = 'item'; el.dataset.id = l.id; el.dataset.sec = sid;
+        var idx = LINES.indexOf(l) + 1;
+        el.innerHTML =
+          '<div class="top"><div class="num">' + idx + '</div>' +
+          '<div class="meta"><div class="txt">' + l.text + '</div>' +
+          '<div class="sub">' + l.id + (l.ids.length>1 ? ' + ' + (l.ids.length-1) : '') + '</div></div></div>' +
+          '<div class="btns"></div><div class="timer"></div>';
+        host.appendChild(el);
+        paint(el, l.id);
+      });
+    });
+  }
+
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'unskipall'){
+      SKIP.clear(); saveSkip(); render(); updateProgress(); applyFilter(); toast('رجعت كل الأسطر'); return;
+    }
+    var b = e.target.closest('button'); if(!b) return;
+    if(b.classList.contains('secmine')){
+      var sid = b.dataset.sec, n = 0;
+      LINES.forEach(function(l){
+        if(l.section === sid && !(state[l.id] && !state[l.id].mine)){ state[l.id] = {mine:true}; dbMinePut(l.id, true); n++; }
+      });
+
+      render(); updateProgress(); applyFilter();
+      toast('اتشال القسم كله: ' + n + ' سطر');
+      return;
+    }
+    var el = b.closest('.item'); if(!el) return;
+    var id = el.dataset.id, act = b.dataset.act;
+    if(act === 'rec'){ startRec(id, el); }
+    else if(act === 'skip'){ SKIP.add(id); saveSkip(); paint(el, id); applyFilter(); updateProgress(); toast('اتخطّى للسشن دي — مش هيتسجل ومش هيعدّي'); }
+    else if(act === 'unskip'){ SKIP.delete(id); saveSkip(); paint(el, id); applyFilter(); updateProgress(); }
+    else if(act === 'stop'){ stopRec(); }
+    else if(act === 'play'){ play(id); }
+    else if(act === 'hear'){ hearApp(id, el); }
+    else if(act === 'mine'){ setMine(id, true, el); }
+    else if(act === 'unmine'){ setMine(id, false, el); }
+    else if(act === 'del'){ del(id, el); }
+  });
+
+  function applyFilter(){
+    document.querySelectorAll('.item').forEach(function(el){
+      var done = !!state[el.dataset.id];
+      var show = filter === 'all' || (filter === 'todo' && !done) || (filter === 'done' && done);
+      if(SKIP.has(el.dataset.id)) show = false;
+      el.style.display = show ? '' : 'none';
+    });
+    document.querySelectorAll('.sec').forEach(function(h){
+      if(h.classList.contains('secdone')){ h.style.display = ''; return; }
+      var sec = h.dataset.sec, any = false;
+      document.querySelectorAll('.item[data-sec="'+sec+'"]').forEach(function(el){
+        if(el.style.display !== 'none') any = true;
+      });
+      h.style.display = any ? '' : 'none';
+    });
+  }
+
+  document.querySelectorAll('.tabs button').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.tabs button').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); filter = b.dataset.f; applyFilter();
+    });
+  });
+
+  document.getElementById('next').addEventListener('click', function(){
+    var el = document.querySelector('.item:not(.done)');
+    if(!el){ toast('خلصت كل الأسطر 🎉'); return; }
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    el.classList.add('cur'); setTimeout(function(){ el.classList.remove('cur'); }, 2500);
+  });
+
+  /* ---------- ZIP (store, no compression) ---------- */
+  var CRCT = (function(){
+    var t = new Int32Array(256);
+    for(var n=0;n<256;n++){ var c=n; for(var k=0;k<8;k++) c = c&1 ? (0xEDB88320 ^ (c>>>1)) : (c>>>1); t[n]=c; }
+    return t;
+  })();
+  function crc32(u8){
+    var c = -1;
+    for(var i=0;i<u8.length;i++) c = (c>>>8) ^ CRCT[(c ^ u8[i]) & 0xFF];
+    return (c ^ -1) >>> 0;
+  }
+  function enc(str){ return new TextEncoder().encode(str); }
+  function makeZip(files){
+    var parts = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var nameB = enc(f.name), data = f.data, crc = crc32(data);
+      var lh = new DataView(new ArrayBuffer(30));
+      lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true);
+      lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0, true);
+      lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+      lh.setUint16(26, nameB.length, true); lh.setUint16(28, 0, true);
+      parts.push(new Uint8Array(lh.buffer), nameB, data);
+      var ch = new DataView(new ArrayBuffer(46));
+      ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+      ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true);
+      ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+      ch.setUint16(28, nameB.length, true); ch.setUint16(30, 0, true); ch.setUint16(32, 0, true);
+      ch.setUint16(34, 0, true); ch.setUint16(36, 0, true); ch.setUint32(38, 0, true);
+      ch.setUint32(42, offset, true);
+      central.push(new Uint8Array(ch.buffer), nameB);
+      offset += 30 + nameB.length + data.length;
+    });
+    var cSize = central.reduce(function(a,b){ return a + b.length; }, 0);
+    var eo = new DataView(new ArrayBuffer(22));
+    eo.setUint32(0, 0x06054b50, true); eo.setUint16(4, 0, true); eo.setUint16(6, 0, true);
+    eo.setUint16(8, files.length, true); eo.setUint16(10, files.length, true);
+    eo.setUint32(12, cSize, true); eo.setUint32(16, offset, true); eo.setUint16(20, 0, true);
+    return new Blob(parts.concat(central, [new Uint8Array(eo.buffer)]), {type:'application/zip'});
+  }
+
+  document.getElementById('zip').addEventListener('click', function(){
+    var doneN = Object.keys(state).length;
+    var n = Object.keys(state).filter(function(k){ return state[k] && !state[k].mine; }).length;
+    if(!n){ toast('لسه مفيش تسجيلات جديدة'); return; }
+    if(doneN < TOTAL && !confirm('فيه ' + (TOTAL-doneN) + ' سطر لسه ما اتسجلش. أنزّل اللي اتسجل؟')) return;
+    var btn = this; btn.disabled = true; btn.textContent = 'جاري التحضير…';
+    dbAll().then(function(all){
+      var files = [], manifest = [];
+      var order = LINES.filter(function(l){ return (state[l.id] && state[l.id].blob) || (all[l.id] && all[l.id].blob); });
+      var i = 0;
+      function step(){
+        if(i >= order.length){ finish(files, manifest); return; }
+        var l = order[i++];
+        var v = (state[l.id] && state[l.id].blob) ? state[l.id] : all[l.id];
+        var name = l.id + '.' + v.ext;
+        v.blob.arrayBuffer().then(function(buf){
+          files.push({name: name, data: new Uint8Array(buf)});
+          manifest.push({id: l.id, ids: l.ids, file: name, text: l.text, section: l.section, sectionName: SEC[l.section], mime: v.mime, ms: v.dur});
+          if(i % 25 === 0) btn.textContent = 'جاري التحضير… ' + i + '/' + order.length;
+          setTimeout(step, 0);
+        });
+      }
+      function finish(files, manifest){
+        var meta = {
+          app: 'suha-games', kind: 'voice-recordings', version: 1,
+          recordedAt: new Date().toISOString(),
+          count: manifest.length, totalLines: TOTAL,
+          alreadyMine: Object.keys(state).filter(function(k){ return state[k] && state[k].mine; }),
+          missing: LINES.filter(function(l){ return !(state[l.id] && state[l.id].blob) && !all[l.id]; }).map(function(l){ return l.id; }),
+          lines: manifest
+        };
+        files.push({name:'manifest.json', data: enc(JSON.stringify(meta, null, 1))});
+        files.push({name:'README.txt', data: enc(
+          'تسجيلات أصوات لعبة «يلا نلعب ونتعلم» بالفصحى.\n' +
+          'كل ملف اسمه = معرّف السطر في التطبيق.\n' +
+          'manifest.json فيه نص كل سطر وقسمه والمدة والصيغة.\n' +
+          'عدد الملفات: ' + manifest.length + ' من ' + TOTAL + ' سطر.\n')});
+        var blob = makeZip(files);
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'yalla-voices-' + new Date().toISOString().slice(0,10) + '.zip';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 20000);
+        btn.disabled = false; btn.textContent = '⬇︎ نزّل التسجيلات (zip)';
+        toast('الملف نزل: ' + manifest.length + ' تسجيل');
+      }
+      if(!order.length){ finish([], []); return; }
+      step();
+    });
+  });
+
+  render(); updateProgress(); applyFilter();
+  openDB().then(function(){
+    return dbAll();
+  }).then(function(all){
+    Object.keys(all).forEach(function(id){
+      if(all[id] && all[id].mine){ if(!state[id]) state[id] = {mine:true}; }
+      else state[id] = {dur: all[id].dur, ext: all[id].ext, mime: all[id].mime, blob: all[id].blob};
+    });
+    render(); updateProgress(); applyFilter();
+    render(); updateProgress(); applyFilter();
+    document.getElementById('intro').innerHTML =
+      document.getElementById('intro').innerHTML +
+      '<br><span style="font-size:12px;color:#64748b">عدد الأسطر: ' + TOTAL + ' — صيغة التسجيل: ' + (MIME || 'افتراضي المتصفح') + ' — نسخة القايمة: ' + ((window.YG_LINES && window.YG_LINES.version) || '؟') + ' — نسخة الصفحة 21</span>';
+  }).catch(function(e){
+    console.error(e); warnNoDB(); render(); updateProgress(); applyFilter();
+  });
+
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && rec) stopRec(); });
+
+  window.addEventListener('beforeunload', function(e){
+    if(rec){ e.preventDefault(); e.returnValue = ''; }
+  });
+})();
+</script>
+<script>
+(function(){var hs=(location.hash||'').replace('#','').replace('sec-','');if(!hs)return;var n=0;var t=setInterval(function(){var el=document.getElementById('sec-'+hs);if(el){el.scrollIntoView({block:'start'});clearInterval(t);}else if(++n>50){clearInterval(t);}},150);})();
+</script>
+</body>
+</html>
